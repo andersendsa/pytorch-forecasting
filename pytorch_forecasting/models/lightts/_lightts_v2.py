@@ -109,7 +109,10 @@ class LightTS(TslibBaseModel):
             optimizer=optimizer,
             optimizer_params=optimizer_params,
         )
-        self.save_hyperparameters("metadata", "d_model", "chunk_size")
+        # Lightning loggers and checkpoints need serializable metadata.
+        self.save_hyperparameters(
+            {"metadata": dict(metadata), "d_model": d_model, "chunk_size": chunk_size}
+        )
         for name, size in (
             ("context_length", self.context_length),
             ("prediction_length", self.prediction_length),

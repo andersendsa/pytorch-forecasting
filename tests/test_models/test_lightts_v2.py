@@ -95,8 +95,6 @@ def test_lightning_fit_and_predict(targets, tmp_path):
         default_root_dir=tmp_path,
         enable_progress_bar=False,
         enable_model_summary=False,
-        enable_checkpointing=False,
-        logger=False,
     )
     trainer.fit(model, datamodule=dm)
     assert trainer.global_step == 2
