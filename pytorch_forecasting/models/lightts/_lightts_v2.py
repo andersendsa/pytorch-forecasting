@@ -60,13 +60,38 @@ class LightTS(TslibBaseModel):
     Notes
     -----
     Training minimizes mean absolute error across samples, steps, and targets.
-    Point predictions have shape (batch, horizon) for one target and
-    (batch, horizon, targets) for multiple targets, in metadata order.
+    Point predictions use the same units as the labels. Their shape is
+    (batch, horizon) for one target and (batch, horizon, targets) for
+    multiple targets, in metadata order.
+
+    For multi-target evaluation, read labels from the dataloader. It supplies
+    a list of target tensors in metadata order. The prediction callback's
+    optional ``return_info=["y"]`` expects a single tensor per batch.
 
     References
     ----------
     `THUML forecasting implementation
     <https://github.com/thuml/Time-Series-Library/blob/4e938a1767106324dd753b2a44832bf870a0252e/models/LightTS.py>`_.
+
+    Examples
+    --------
+    Given a ``TimeSeries`` dataset with numeric targets, fit LightTS and
+    collect its point forecasts.
+
+    .. code-block:: python
+
+        from lightning import Trainer
+        from pytorch_forecasting.data.data_module import TslibDataModule
+        from pytorch_forecasting.models import LightTS
+
+        dm = TslibDataModule(
+            time_series=dataset, context_length=48, prediction_length=6
+        )
+        model = LightTS(metadata=dm.metadata, chunk_size=12)
+        trainer = Trainer(max_epochs=3)
+        trainer.fit(model, datamodule=dm)
+        dm.setup("predict")
+        forecast = model.predict(dm.predict_dataloader(), trainer=trainer)["prediction"]
     """
 
     def __init__(

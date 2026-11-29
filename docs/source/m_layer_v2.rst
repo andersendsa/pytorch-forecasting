@@ -18,31 +18,6 @@ Below is a summary of the forecasting models currently implemented and supported
 
 .. model-overview-v2::
 
-LightTS point forecasts
------------------------
-
-Given a numeric ``TimeSeries`` dataset, train LightTS directly with Lightning.
-It uses the target history and any historical continuous covariates. The point
-forecast is in the same units as the labels. With multiple targets, its last
-axis follows the target order in the datamodule metadata.
-
-.. code-block:: python
-
-    from lightning import Trainer
-    from pytorch_forecasting.data.data_module import TslibDataModule
-    from pytorch_forecasting.models import LightTS
-
-    dm = TslibDataModule(time_series=dataset, context_length=48, prediction_length=6)
-    model = LightTS(metadata=dm.metadata, chunk_size=12)
-    trainer = Trainer(max_epochs=3)
-    trainer.fit(model, datamodule=dm)
-    dm.setup("predict")
-    forecast = model.predict(dm.predict_dataloader(), trainer=trainer)["prediction"]
-
-For multi-target evaluation, read labels from the dataloader in target order.
-The shared prediction callback's optional ``return_info=["y"]`` expects a
-tensor per batch, while ``TslibDataModule`` supplies a list of target tensors.
-
 Implementing new architectures
 -------------------------------
 
